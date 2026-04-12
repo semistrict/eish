@@ -55,7 +55,7 @@ func TestBuffer_SmallInputDumpedToStderr(t *testing.T) {
 	cmd := eishEnvCmd(t, "grep", bufferEnv, "NOTFOUND")
 	result := runWithStdin(cmd, stdin)
 	assert.Equal(t, 1, result.exitCode)
-	assert.Equal(t, "[unfiltered] one\n[unfiltered] two\n", result.stderr)
+	assert.Equal(t, "eish: [unfiltered] one\neish: [unfiltered] two\n", result.stderr)
 }
 
 func TestBuffer_NoWarnFromFile(t *testing.T) {

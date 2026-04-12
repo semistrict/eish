@@ -117,6 +117,8 @@ func install(args []string) {
 		os.Exit(1)
 	}
 
+	checkPathOrder(dir)
+
 	self, err := os.Executable()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "eish: cannot determine own path: %v\n", err)
@@ -182,4 +184,54 @@ func sameBinary(a, b string) bool {
 		return false
 	}
 	return string(da) == string(db)
+}
+
+func checkPathOrder(dir string) {
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return
+	}
+	absDir, _ = filepath.EvalSymlinks(absDir)
+
+	systemDirs := map[string]bool{
+		"/usr/bin":       true,
+		"/bin":           true,
+		"/usr/local/bin": true,
+	}
+
+	pathDirs := filepath.SplitList(os.Getenv("PATH"))
+
+	// First pass: check if dir is in PATH at all.
+	found := false
+	for _, d := range pathDirs {
+		resolved, _ := filepath.EvalSymlinks(d)
+		if resolved == "" {
+			resolved = d
+		}
+		if resolved == absDir {
+			found = true
+			break
+		}
+	}
+	if !found {
+		fmt.Fprintf(os.Stderr, "warning: %s is not in PATH — eish symlinks won't be found\n", dir)
+		fmt.Fprintf(os.Stderr, "  fix: add %s to your PATH\n", dir)
+		return
+	}
+
+	// Second pass: check if dir comes before system dirs.
+	for _, d := range pathDirs {
+		resolved, _ := filepath.EvalSymlinks(d)
+		if resolved == "" {
+			resolved = d
+		}
+		if resolved == absDir {
+			return // dir is before any system dir — good
+		}
+		if systemDirs[resolved] {
+			fmt.Fprintf(os.Stderr, "warning: %s is after %s in PATH — eish symlinks won't shadow system commands\n", dir, d)
+			fmt.Fprintf(os.Stderr, "  fix: move %s before %s in your PATH\n", dir, d)
+			return
+		}
+	}
 }

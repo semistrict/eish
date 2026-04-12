@@ -153,7 +153,7 @@ func (b *stdinBuffer) finish() {
 		if err == nil {
 			for _, line := range strings.SplitAfter(string(data), "\n") {
 				if line != "" {
-					fmt.Fprintf(os.Stderr, "[unfiltered] %s", line)
+					fmt.Fprintf(os.Stderr, "eish: [unfiltered] %s", line)
 				}
 			}
 		}
