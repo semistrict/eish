@@ -133,19 +133,18 @@ func install(args []string) {
 
 	dst := filepath.Join(dir, "eish")
 	if dst != self {
-		if sameBinary(dst, self) {
-			// already up to date
+		// Symlink rather than copy so dst always resolves to self's inode.
+		// This avoids OS caching issues with copied binaries.
+		current, _ := os.Readlink(dst)
+		if current == self {
+			// already correct symlink
 		} else {
-			data, err := os.ReadFile(self)
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "eish: read %s: %v\n", self, err)
+			os.Remove(dst)
+			if err := os.Symlink(self, dst); err != nil {
+				fmt.Fprintf(os.Stderr, "eish: symlink %s: %v\n", dst, err)
 				os.Exit(1)
 			}
-			if err := os.WriteFile(dst, data, 0o755); err != nil {
-				fmt.Fprintf(os.Stderr, "eish: write %s: %v\n", dst, err)
-				os.Exit(1)
-			}
-			fmt.Printf("copied %s\n", dst)
+			fmt.Printf("symlinked %s -> %s\n", dst, self)
 		}
 	}
 
