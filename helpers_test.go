@@ -11,6 +11,7 @@ import (
 )
 
 var binaryPath string
+var realGitPath string
 
 func TestMain(m *testing.M) {
 	tmp, err := os.MkdirTemp("", "eish-test-*")
@@ -24,6 +25,21 @@ func TestMain(m *testing.M) {
 	build.Stderr = os.Stderr
 	if err := build.Run(); err != nil {
 		panic("failed to build: " + err.Error())
+	}
+
+	// Find the real git binary, skipping any eish wrappers.
+	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
+		candidate := filepath.Join(dir, "git")
+		if target, err := os.Readlink(candidate); err == nil && filepath.Base(target) == "eish" {
+			continue
+		}
+		if fi, err := os.Stat(candidate); err == nil && fi.Mode()&0111 != 0 {
+			realGitPath = candidate
+			break
+		}
+	}
+	if realGitPath == "" {
+		realGitPath = "/usr/bin/git"
 	}
 
 	os.Exit(m.Run())

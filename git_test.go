@@ -27,7 +27,7 @@ func initGitRepo(t *testing.T) string {
 		{"config", "user.email", "test@test.com"},
 		{"config", "user.name", "Test"},
 	} {
-		cmd := exec.Command("git", args...)
+		cmd := exec.Command(realGitPath, args...)
 		cmd.Dir = dir
 		require.NoError(t, cmd.Run(), "git %v", args)
 	}
