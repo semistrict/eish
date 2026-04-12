@@ -151,9 +151,10 @@ func rejectGitWrite(realGit string, sub string) {
 	// Save hash so retry works after the agent has seen the status.
 	saveStatusHash(realGit, out)
 
-	fmt.Fprintf(os.Stderr, "eish: blocked 'git %s' — status not checked. Current state:\n\n", sub)
+	fmt.Fprintf(os.Stderr, "eish: blocked 'git %s'\n", sub)
+	fmt.Fprintf(os.Stderr, "eish: git write commands are gated behind a status check to prevent AI agents from\n")
+	fmt.Fprintf(os.Stderr, "eish: modifying a repo without first reading its current state. Current status:\n\n")
 	os.Stderr.Write(out)
-	fmt.Fprintf(os.Stderr, "\neish: retry if the above is expected.\n")
-	fmt.Fprintf(os.Stderr, "eish: (eish gates git write commands behind a status check to prevent blind modifications)\n")
+	fmt.Fprintf(os.Stderr, "\neish: if the above looks correct, re-run 'git %s' to proceed.\n", sub)
 	os.Exit(1)
 }

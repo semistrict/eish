@@ -39,8 +39,8 @@ func TestGit_WriteBlockedWithoutStatus(t *testing.T) {
 	repo := initGitRepo(t)
 	r := run(gitEishCmd(t, repo, "add", "file.txt"))
 	assert.Equal(t, 1, r.exitCode)
-	assert.Contains(t, r.stderr, "blocked")
-	assert.Contains(t, r.stderr, "git add")
+	assert.Contains(t, r.stderr, "blocked 'git add'")
+	assert.Contains(t, r.stderr, "re-run 'git add'")
 	assert.Contains(t, r.stderr, "file.txt") // status shown in rejection
 }
 
