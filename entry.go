@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-var supportedCmds = []string{"grep", "head", "tail", "rg"}
+var supportedCmds = []string{"grep", "head", "tail", "rg", "git"}
 
 func main() {
 	invokedAs := filepath.Base(os.Args[0])
@@ -30,6 +30,11 @@ func main() {
 	if realBin == "" {
 		fmt.Fprintf(os.Stderr, "eish: cannot find real %s in PATH\n", invokedAs)
 		os.Exit(1)
+	}
+
+	if invokedAs == "git" {
+		runGit(realBin, os.Args[1:])
+		return
 	}
 
 	buf, stdin := newStdinBuffer(invokedAs)
