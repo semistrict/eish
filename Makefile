@@ -7,6 +7,7 @@ build:
 
 install:
 	go install .
+	$(shell go env GOPATH)/bin/eish install ~/.local/bin
 
 test:
 	go test ./...
