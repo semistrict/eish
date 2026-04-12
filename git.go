@@ -33,6 +33,10 @@ var gitWriteCmds = map[string]bool{
 // runGit wraps a real git binary with a status-read gate on write
 // commands. Always calls os.Exit — never returns.
 func runGit(realGit string, args []string) {
+	if !isLikelyCalledByAgent() {
+		os.Exit(gitPassthrough(realGit, args))
+	}
+
 	sub := gitSubcommand(args)
 
 	if sub == "status" {
