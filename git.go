@@ -14,7 +14,6 @@ import (
 var gitWriteCmds = map[string]bool{
 	"add":         true,
 	"commit":      true,
-	"push":        true,
 	"pull":        true,
 	"reset":       true,
 	"restore":     true,

@@ -109,11 +109,11 @@ func TestGit_StatusShowsOutput(t *testing.T) {
 	assert.Contains(t, r.stdout, "file.txt")
 }
 
-func TestGit_PushBlockedWithoutStatus(t *testing.T) {
+func TestGit_PushPassesThroughWithoutStatus(t *testing.T) {
 	repo := initGitRepo(t)
 	r := run(gitEishCmd(t, repo, "push"))
-	assert.Equal(t, 1, r.exitCode)
-	assert.Contains(t, r.stderr, "blocked")
+	// push is not gated — real git will fail (no remote), but not blocked by eish
+	assert.NotContains(t, r.stderr, "blocked")
 }
 
 func TestGit_CommitBlockedWithoutStatus(t *testing.T) {
